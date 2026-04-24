@@ -1,5 +1,5 @@
 use anyhow::{Context, Result, anyhow};
-use geno::ast;
+use geno::{ast, case};
 use std::{
     collections::HashMap,
     fmt::Write as _,
@@ -102,10 +102,11 @@ fn generate(schema: &ast::Schema) -> Result<String> {
                 })?;
 
             // TODO: Handle array slice fields
+            let rust_field_name = case::to_snake(field_name);
             writeln!(
                 out,
                 "            | update_if_some(&mut self.{}, &cmd.{})",
-                field_name, field_name
+                rust_field_name, rust_field_name
             )
             .unwrap();
         }
