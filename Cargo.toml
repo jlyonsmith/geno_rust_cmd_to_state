@@ -1,0 +1,13 @@
+[package]
+name = "geno_rust_cmd_to_state"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.102"
+geno = "0.7.0"
+rmp-serde = "1.3.1"
+
+[[bin]]
+name = "geno-rust-cmd-to-state"
+path = "src/main.rs"
