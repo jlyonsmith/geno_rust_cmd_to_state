@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "geno_rust_cmd_to_state"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "geno",

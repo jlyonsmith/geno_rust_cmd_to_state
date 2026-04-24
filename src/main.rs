@@ -102,14 +102,26 @@ fn generate(schema: &ast::Schema) -> Result<String> {
 
             no_fields_to_copy = false;
 
-            // TODO: Handle array slice fields
             let rust_field_name = case::to_snake(field_name);
-            writeln!(
-                body,
-                "            | update_if_some(&mut self.{}, &cmd.{})",
-                rust_field_name, rust_field_name
-            )
-            .unwrap();
+
+            match field.2.field_type {
+                ast::FieldType::Array(_, _) => {
+                    writeln!(
+                        body,
+                        "            | update_slice_if_some(&mut self.{}, &cmd.{})",
+                        rust_field_name, rust_field_name
+                    )
+                    .unwrap();
+                }
+                _ => {
+                    writeln!(
+                        body,
+                        "            | update_if_some(&mut self.{}, &cmd.{})",
+                        rust_field_name, rust_field_name
+                    )
+                    .unwrap();
+                }
+            }
         }
 
         // Now write the method definition adjust for no fields
