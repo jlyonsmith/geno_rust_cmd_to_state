@@ -74,13 +74,12 @@ fn generate(schema: &ast::Schema) -> Result<String> {
 
         writeln!(out).unwrap();
         writeln!(out, "impl {} {{", state.0).unwrap();
-        writeln!(
-            out,
-            "    pub fn update_from_cmd(&mut self, cmd: &{}) -> bool {{",
-            cmd_struct_name
-        )
-        .unwrap();
-        writeln!(out, "        false").unwrap();
+
+        // Write the method body first
+        let mut body = String::new();
+        let mut no_fields_to_copy = true;
+
+        writeln!(body, "        false").unwrap();
 
         for field in state.1.iter() {
             let field_name = field.1.name.as_str();
@@ -101,15 +100,28 @@ fn generate(schema: &ast::Schema) -> Result<String> {
                     )
                 })?;
 
+            no_fields_to_copy = false;
+
             // TODO: Handle array slice fields
             let rust_field_name = case::to_snake(field_name);
             writeln!(
-                out,
+                body,
                 "            | update_if_some(&mut self.{}, &cmd.{})",
                 rust_field_name, rust_field_name
             )
             .unwrap();
         }
+
+        // Now write the method definition adjust for no fields
+        writeln!(
+            out,
+            "    pub fn update_from_cmd(&mut self, {}cmd: &{}) -> bool {{",
+            if no_fields_to_copy { "_" } else { "" },
+            cmd_struct_name
+        )
+        .unwrap();
+
+        write!(out, "{}", body).unwrap();
         writeln!(out, "    }}").unwrap();
         writeln!(out, "}}").unwrap();
     }
